@@ -29,3 +29,7 @@ L'extension ne communique qu'avec `mail.google.com`. Les codes restent en mémoi
 ```
 node test.js
 ```
+
+## Licence
+
+[MIT](LICENSE)
