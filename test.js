@@ -56,6 +56,10 @@ const data = [['sils', thread('Code de "connexion"', msg(['^i', '^smartlabel_not
   thread('Re: code', msg(['^i', '^f'], 'Moi', 'code 999999', 'def'))]];
 assert.deepStrictEqual(parsePage(`<script>x({"k":${JSON.stringify(JSON.stringify(data))}})</script>`),
   [{ id: 'abc', from: 'Epic', text: 'Epic\nCode de "connexion"\n - Votre code : 123456', ts: 1000 }]);
+// Conversation de plusieurs mails : chacun est lu
+const two = [thread('Validez votre compte', msg(['^i'], 'MedGPT', 'Premier', 'm1'))];
+two[0][1].push(msg(['^i'], 'MedGPT', 'Second', 'm2'));
+assert.deepStrictEqual(parsePage(JSON.stringify(JSON.stringify(two))).map((m) => m.id + m.text.split('\n')[1]), ['m1Validez votre compte', 'm2Validez votre compte']);
 assert.deepStrictEqual(parsePage('<html>"rien"</html>'), []);
 assert.strictEqual(parseIk('var GLOBALS=[null,1,"a",null,,"x","y",7,"z","0a1b2c3d4e",[1]]'), '0a1b2c3d4e');
 console.log('ok');

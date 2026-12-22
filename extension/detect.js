@@ -52,7 +52,7 @@ const parsePage = (html) => {
   const mails = [];
   const walk = (node, path) => {
     if (!node || typeof node !== 'object') return;
-    if (Array.isArray(node) && /^msg-[af]:/.test(node[0]) && Array.isArray(node[1])) {
+    if (Array.isArray(node) && typeof node[0] === 'string' && /^msg-[af]:/.test(node[0]) && Array.isArray(node[1])) {
       if (!node[3]?.includes('^i') || node[3].includes('^f')) return; // boîte de réception, pas mes envois
       const from = node[1][2] || node[1][1] || '';
       const subject = path.at(-2)?.[0]?.[1]; // [[id du fil, objet, …], [messages]]
