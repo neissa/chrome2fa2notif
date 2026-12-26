@@ -36,20 +36,21 @@ const copy = async (text) => {
 };
 
 const check = async () => {
-  const { seen, codes } = await db.get(['seen', 'codes']);
+  const { seen, codes, filled } = await db.get(['seen', 'codes', 'filled']);
   const known = new Set(seen);
   const key = (m) => m.id + m.ts; // + date : deux codes peuvent arriver dans le même fil
   const mails = parseFeed(await get('feed/atom')).filter((m) => m.id && !known.has(key(m)));
 
-  if (!codes) { // démarrage du navigateur : remplit la liste sans rien copier
-    const page = await loadPage().catch((e) => { console.warn('Mails déjà lus introuvables', e); return []; });
+  if (!filled) { // démarrage du navigateur : remplit la liste sans rien copier, et réessaie si Gmail ne répond pas
+    const page = await loadPage().catch((e) => { console.warn('Mails déjà lus introuvables', e); return null; });
     const found = [];
-    for (const m of [...mails, ...page].sort((a, b) => b.ts - a.ts)) {
+    for (const m of [...mails, ...(page || [])].sort((a, b) => b.ts - a.ts)) {
       if (mergeCodes(found, []).length >= 5) break;
       const code = await findCode(m);
       if (code) found.push(entry(m, code));
     }
     await save(found);
+    if (page) await db.set({ filled: true });
   }
   if (mails.length) await db.set({ seen: [...known, ...mails.map(key)].slice(-500) });
   if (!codes) return;

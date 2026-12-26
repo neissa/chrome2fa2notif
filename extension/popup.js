@@ -20,6 +20,7 @@ const draw = async () => {
     return button;
   }));
 };
+document.getElementById('version').textContent = `Version ${chrome.runtime.getManifest().version}`;
 draw();
 db.onChanged.addListener((changes) => { if (changes.codes || changes.error) draw(); });
 chrome.runtime.sendMessage('poll'); // vérifie tout de suite à l'ouverture
